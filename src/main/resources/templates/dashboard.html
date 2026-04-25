@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Gestión Clínica | Dashboard</title>
+    <link rel="stylesheet" th:href="@{/plugins/fontawesome-free/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/dist/css/adminlte.min.css}">
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a></li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="#" class="nav-link text-primary font-weight-bold"><i class="fas fa-user-md mr-1"></i><span th:text="${session.nombreUsuario}"></span></a>
+            </li>
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link text-danger"><i class="fas fa-power-off"></i></a></li>
+        </ul>
+    </nav>
+
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <a href="#" class="brand-link text-center"><span class="brand-text font-weight-bold">SISTEMA CLÍNICO</span></a>
+        <div class="sidebar">
+            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+                <div class="info">
+                    <a href="#" class="d-block" th:text="${session.nombreUsuario}">Nombre Médico</a>
+                </div>
+            </div>
+            <nav class="mt-2">
+                <ul class="nav nav-pills nav-sidebar flex-column">
+                    <li class="nav-item"><a th:href="@{/dashboard}" class="nav-link active"><i class="nav-icon fas fa-chart-pie"></i> <p>Dashboard</p></a></li>
+                    <li class="nav-item"><a th:href="@{/pacientes}" class="nav-link"><i class="nav-icon fas fa-user-injured"></i> <p>Pacientes</p></a></li>
+                    <li class="nav-item"><a th:href="@{/servicios}" class="nav-link"><i class="nav-icon fas fa-stethoscope"></i> <p>Servicios Médicos</p></a></li>
+                    <li class="nav-item"><a th:href="@{/facturas}" class="nav-link"><i class="nav-icon fas fa-file-invoice-dollar"></i> <p>Facturas</p></a></li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <div class="content-wrapper">
+        <div class="content-header"><div class="container-fluid"><h1 class="m-0">Bienvenido, <span th:text="${session.nombreUsuario}"></span></h1></div></div>
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-lg-3 col-6"><div class="small-box bg-info"><div class="inner"><h3 th:text="${numFacturas}">0</h3><p>Facturas</p></div><div class="icon"><i class="fas fa-receipt"></i></div></div></div>
+                    <div class="col-lg-3 col-6"><div class="small-box bg-success"><div class="inner"><h3 th:text="${numServicios}">0</h3><p>Servicios Médicos</p></div><div class="icon"><i class="fas fa-hand-holding-medical"></i></div></div></div>
+                    <div class="col-lg-3 col-6"><div class="small-box bg-warning"><div class="inner"><h3 th:text="${numPacientes}">0</h3><p>Pacientes</p></div><div class="icon"><i class="fas fa-users"></i></div></div></div>
+                    <div class="col-lg-3 col-6"><div class="small-box bg-danger"><div class="inner"><h3 th:text="'$' + ${ingresos}">0</h3><p>Ingresos Totales</p></div><div class="icon"><i class="fas fa-wallet"></i></div></div></div>
+                </div>
+
+                <div class="card card-primary card-outline">
+                    <div class="card-header"><h3 class="card-title">Análisis de Datos</h3></div>
+                    <div class="card-body"><canvas id="graficaFinal" style="min-height: 250px; height: 250px;"></canvas></div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
+<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/plugins/chart.js/Chart.min.js}"></script>
+<script th:src="@{/dist/js/adminlte.min.js}"></script>
+<script th:inline="javascript">
+    $(function () {
+      var valFacturas = [[${numFacturas != null ? numFacturas : 0}]];
+      var valServicios = [[${numServicios != null ? numServicios : 0}]];
+      var valPacientes = [[${numPacientes != null ? numPacientes : 0}]];
+
+      var ctx = document.getElementById('graficaFinal').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Facturas', 'Servicios Médicos', 'Pacientes'],
+          datasets: [{
+            label: 'Registros',
+            backgroundColor: ['#17a2b8', '#28a745', '#ffc107'],
+            data: [valFacturas, valServicios, valPacientes]
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    });
+</script>
+</body>
+</html>

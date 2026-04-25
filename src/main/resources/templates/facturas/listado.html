@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Gestión Clínica | Facturas</title>
+    <link rel="stylesheet" th:href="@{/plugins/fontawesome-free/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/dist/css/adminlte.min.css}">
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a></li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="#" class="nav-link text-primary font-weight-bold"><i class="fas fa-user-md mr-1"></i><span th:text="${session.nombreUsuario}"></span></a>
+            </li>
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link text-danger"><i class="fas fa-power-off"></i></a></li>
+        </ul>
+    </nav>
+
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <a href="#" class="brand-link text-center"><span class="brand-text font-weight-bold">SISTEMA CLÍNICO</span></a>
+        <div class="sidebar">
+            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+                <div class="info">
+                    <a href="#" class="d-block" th:text="${session.nombreUsuario}">Nombre Médico</a>
+                </div>
+            </div>
+            <nav class="mt-2">
+                <ul class="nav nav-pills nav-sidebar flex-column">
+                    <li class="nav-item"><a th:href="@{/dashboard}" class="nav-link"><i class="nav-icon fas fa-chart-pie"></i> <p>Dashboard</p></a></li>
+                    <li class="nav-item"><a th:href="@{/pacientes}" class="nav-link"><i class="nav-icon fas fa-user-injured"></i> <p>Pacientes</p></a></li>
+                    <li class="nav-item"><a th:href="@{/servicios}" class="nav-link"><i class="nav-icon fas fa-stethoscope"></i> <p>Servicios Médicos</p></a></li>
+                    <li class="nav-item"><a th:href="@{/facturas}" class="nav-link active"><i class="nav-icon fas fa-file-invoice-dollar"></i> <p>Facturas</p></a></li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <div class="content-wrapper">
+        <section class="content-header">
+            <div class="container-fluid"><h1>Registro de Ventas</h1></div>
+        </section>
+        <section class="content">
+            <div class="card">
+                <div class="card-header"><a th:href="@{/facturas/nueva}" class="btn btn-primary"><i class="fas fa-plus"></i> Nueva Factura</a></div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead><tr><th>Folio</th><th>Paciente</th><th>Total</th><th>Acciones</th></tr></thead>
+                        <tbody>
+                        <tr th:each="f : ${facturas}">
+                            <td th:text="${f.id}"></td>
+                            <td th:text="${f.clienteNombre}"></td>
+                            <td th:text="'$' + ${f.total}"></td>
+                            <td>
+                                <a th:href="@{/facturas/ver/{id}(id=${f.id})}" class="btn btn-info btn-sm"><i class="fas fa-eye"></i> Ver PDF</a>
+                                <a th:href="@{/facturas/eliminar/{id}(id=${f.id})}" class="btn btn-danger btn-sm" onclick="return confirm('¿Borrar factura?')"><i class="fas fa-trash"></i> Eliminar</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+<script th:src="@{/plugins/jquery/jquery.min.js}"></script>
+<script th:src="@{/plugins/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/dist/js/adminlte.min.js}"></script>
+</body>
+</html>

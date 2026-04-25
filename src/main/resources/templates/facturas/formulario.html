@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Consultorio | Nueva Factura</title>
+    <link rel="stylesheet" th:href="@{/dist/css/adminlte.min.css}">
+</head>
+<body class="hold-transition sidebar-mini">
+<div class="content-wrapper" style="margin-left:0;">
+    <section class="content">
+        <div class="card card-info mt-4">
+            <div class="card-header"><h3 class="card-title">Nueva Venta de Servicio Médico</h3></div>
+            <form th:action="@{/facturas/guardar}" th:object="${factura}" method="post">
+                <div class="card-body">
+
+                    <div class="form-group">
+                        <label>Seleccionar Paciente</label>
+                        <select th:field="*{clienteNombre}" class="form-control" required>
+                            <option value="">-- Seleccione un paciente registrado --</option>
+                            <option th:each="p : ${pacientes}" th:value="${p.nombre}" th:text="${p.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Servicio Médico a Realizar</label>
+                        <select th:field="*{servicioId}" class="form-control" required>
+                            <option value="">-- Seleccione un servicio del catálogo --</option>
+                            <option th:each="s : ${servicios}" th:value="${s.id}" th:text="${s.nombre} + ' ($' + ${s.precio} + ')'"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cantidad</label>
+                        <input type="number" th:field="*{cantidad}" class="form-control" min="1" value="1" required>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-info">Generar Factura</button>
+                    <a th:href="@{/facturas}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>
