@@ -7,6 +7,7 @@ import com.upiiiz.examen2.repositories.FacturaRepository;
 import com.upiiiz.examen2.repositories.ServicioMedicoRepository;
 import com.upiiiz.examen2.repositories.PacienteRepository;
 import com.upiiiz.examen2.services.FacturaService;
+import com.upiiiz.examen2.services.EmailService; // IMPORTANTE
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -23,6 +24,7 @@ public class WebController {
     @Autowired private FacturaRepository facturaRepository;
     @Autowired private ServicioMedicoRepository servicioMedicoRepository;
     @Autowired private PacienteRepository pacienteRepository;
+    @Autowired private EmailService emailService; // IMPORTANTE
 
     @GetMapping("/")
     public String index() { return "redirect:/login"; }
@@ -50,6 +52,27 @@ public class WebController {
         return "redirect:/login";
     }
 
+    // --- RUTAS DE RECUPERACIÓN DE CONTRASEÑA ---
+    @GetMapping("/recuperar")
+    public String mostrarRecuperar() {
+        return "recuperar";
+    }
+
+    @PostMapping("/recuperar")
+    public String procesarRecuperacion(@RequestParam String email, Model model) {
+        Optional<Usuario> userOpt = usuarioRepository.findByEmail(email);
+
+        if (userOpt.isPresent()) {
+            Usuario user = userOpt.get();
+            emailService.enviarRecuperacion(user.getEmail(), user.getPassword(), user.getNombre());
+            model.addAttribute("exito", "¡Listo! Te hemos enviado tu contraseña por correo.");
+        } else {
+            model.addAttribute("error", "No encontramos ninguna cuenta con ese correo.");
+        }
+        return "recuperar";
+    }
+    // -------------------------------------------
+
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
         if (session.getAttribute("nombreUsuario") == null) return "redirect:/login";
@@ -60,7 +83,6 @@ public class WebController {
 
         double ingresos = 0.0;
         for (Factura f : facturaService.obtenerTodas()) {
-            // REGLA FINANCIERA: Solo sumar si está pagada
             if (f.isPagada() && f.getTotal() != null) {
                 ingresos += f.getTotal();
             }
