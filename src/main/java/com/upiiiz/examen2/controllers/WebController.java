@@ -7,7 +7,7 @@ import com.upiiiz.examen2.repositories.FacturaRepository;
 import com.upiiiz.examen2.repositories.ServicioMedicoRepository;
 import com.upiiiz.examen2.repositories.PacienteRepository;
 import com.upiiiz.examen2.services.FacturaService;
-import com.upiiiz.examen2.services.EmailService; // IMPORTANTE
+import com.upiiiz.examen2.services.EmailService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -24,7 +24,7 @@ public class WebController {
     @Autowired private FacturaRepository facturaRepository;
     @Autowired private ServicioMedicoRepository servicioMedicoRepository;
     @Autowired private PacienteRepository pacienteRepository;
-    @Autowired private EmailService emailService; // IMPORTANTE
+    @Autowired private EmailService emailService;
 
     @GetMapping("/")
     public String index() { return "redirect:/login"; }
@@ -32,8 +32,34 @@ public class WebController {
     @GetMapping("/login")
     public String login() { return "login"; }
 
+    // Mostrar página de registro
     @GetMapping("/register")
     public String register() { return "register"; }
+
+    // --- NUEVO: RECIBIR DATOS Y GUARDAR USUARIO ---
+    @PostMapping("/register")
+    public String registrarUsuario(@RequestParam String nombre, @RequestParam String email, @RequestParam String password, Model model) {
+
+        // 1. Verificamos si el correo ya está registrado en Aiven
+        Optional<Usuario> userOpt = usuarioRepository.findByEmail(email);
+        if (userOpt.isPresent()) {
+            model.addAttribute("error", "Este correo ya está registrado. Por favor, inicia sesión.");
+            return "register"; // Lo regresamos al registro con el error
+        }
+
+        // 2. Si no existe, creamos el nuevo usuario
+        Usuario nuevoUsuario = new Usuario();
+        nuevoUsuario.setNombre(nombre);
+        nuevoUsuario.setEmail(email);
+        nuevoUsuario.setPassword(password);
+
+        // 3. Lo guardamos en la base de datos
+        usuarioRepository.save(nuevoUsuario);
+
+        // 4. Lo mandamos al login para que entre con su cuenta recién creada
+        return "redirect:/login";
+    }
+    // ----------------------------------------------
 
     @PostMapping("/login")
     public String loginUsuario(@RequestParam String email, @RequestParam String password, HttpSession session, Model model) {
@@ -52,7 +78,6 @@ public class WebController {
         return "redirect:/login";
     }
 
-    // --- RUTAS DE RECUPERACIÓN DE CONTRASEÑA ---
     @GetMapping("/recuperar")
     public String mostrarRecuperar() {
         return "recuperar";
@@ -71,7 +96,6 @@ public class WebController {
         }
         return "recuperar";
     }
-    // -------------------------------------------
 
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {
